@@ -1,0 +1,101 @@
+<!doctype html><html lang="gu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>રાગ અંદાજ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600&family=Rasa:wght@700&display=swap">
+<style>
+/* Layout: controls, big current raga, swara meter, history */
+:root{--bg:#f3f0f5;--fg:#251c2e;--card:#fff;--line:#d5ccdc;--accent:#6b3a8c;--on:#fff;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17121c;--fg:#eee8f3;--card:#231c2a;--line:#463a52;--accent:#c9a0e8;--on:#17121c;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17121c;--fg:#eee8f3;--card:#231c2a;--line:#463a52;--accent:#c9a0e8;--on:#17121c;--bad:#ff8a80;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 'Noto Sans Gujarati',sans-serif}
+main{box-sizing:border-box;max-width:560px;margin:auto;padding-block:20px;padding-inline:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+h1,h2{font-family:Rasa,serif;margin:0}p{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,.file{font:600 .95rem 'Noto Sans Gujarati',sans-serif;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 13px;cursor:pointer}
+#mic{background:var(--accent);color:var(--on)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--accent)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:8px}
+#raga{font:700 2.2rem/1.25 Rasa,serif;color:var(--accent)}
+#note{font-size:1.2rem;font-weight:600}
+#bars{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;height:110px}
+.b{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:.72rem;white-space:nowrap}
+.b i{width:100%;background:var(--accent);border-radius:3px 3px 0 0}.b.out i{background:var(--bad)}
+#msg{color:var(--bad);font-weight:600}
+ol{margin:0;padding-left:20px}input[type=file]{max-width:100%}
+</style>
+<main>
+<h1>રાગ અંદાજ</h1>
+<p>ગીત ગાઓ, અને એપ અંદાજ આપશે કે અત્યારે સૂર કયા રાગ સાથે મળે છે.</p>
+<div class="row"><label for="sa">તમારો સા</label><select id="sa"><option value="auto">આપમેળે (ઓછું ચોક્કસ)</option></select><button id="setsa">મારો સા સાંભળો</button></div>
+<div class="row"><button id="mic">🎤 ગાવાનું શરૂ કરો</button><button id="reset">ફરીથી</button></div>
+<div class="box"><label for="file">અથવા રેકોર્ડ કરેલું ગાયન પસંદ કરો</label><input type="file" id="file" accept="audio/*"></div>
+<p id="msg" aria-live="polite"></p>
+<div class="box"><div id="note">સૂર: —</div><div id="raga">ગાવાનું શરૂ કરો</div><div id="alt"></div></div>
+<div class="box"><div id="bars"></div><p><small>છેલ્લા ૧૫ સેકન્ડના સૂર. લાલ સૂર ઉપરના રાગની બહારનો છે. નાના અક્ષરે (કો.) = કોમળ, (તી.) = તીવ્ર.</small></p></div>
+<h2>રાગ ક્યારે બદલાયો</h2><ol id="log"></ol>
+<p><small>આ ફક્ત અંદાજ છે. ઘણા રાગના સૂર સરખા હોય છે, અને પકડ કે ચલન એપ ઓળખતી નથી. સંગીત વગરનો એકલો અવાજ સૌથી સારું પરિણામ આપે. અવાજ ક્યાંય મોકલાતો નથી.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const gu=n=>String(n).replace(/\d/g,d=>'૦૧૨૩૪૫૬૭૮૯'[d]);
+const SW=['સા','રે કો.','રે','ગ કો.','ગ','મ','મ તી.','પ','ધ કો.','ધ','નિ કો.','નિ'];
+const KEYS=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+KEYS.forEach((k,i)=>$('sa').add(new Option(k,i)));
+// નામ, સૂર, વાદી, સંવાદી
+const R=[['ભૂપાલી','0 2 4 7 9',4,9],['દુર્ગા','0 2 5 7 9',5,0],['હંસધ્વનિ','0 2 4 7 11',0,7],['શિવરંજની','0 2 3 7 9',7,0],['માલકૌંસ','0 3 5 8 10',5,0],['કલાવતી','0 4 7 9 10',7,0],['વૃંદાવની સારંગ','0 2 5 7 10 11',2,7],['યમન','0 2 4 6 7 9 11',4,11],['બિલાવલ','0 2 4 5 7 9 11',9,4],['ખમાજ','0 2 4 5 7 9 10 11',4,11],['દેશ','0 2 4 5 7 9 10 11',2,7],['કાફી','0 2 3 5 7 9 10',7,0],['ભીમપલાસી','0 2 3 5 7 9 10',5,0],['બાગેશ્રી','0 2 3 5 7 9 10',5,9],['આસાવરી','0 2 3 5 7 8 10',8,3],['ભૈરવી','0 1 3 5 7 8 10',5,0],['ભૈરવ','0 1 4 5 7 8 11',8,1],['તોડી','0 1 3 6 7 8 11',8,3],['મારવા','0 1 4 6 9 11',1,9],['ચારુકેશી','0 2 4 5 7 8 10',7,0],['કીરવાણી','0 2 3 5 7 8 11',7,0]].map(r=>({n:r[0],s:r[1].split(' ').map(Number),v:r[2],w:r[3]}));
+// અવાજની પિચ (YIN પદ્ધતિ)
+function pitch(x,sr){let rms=0;for(const v of x)rms+=v*v;if(Math.sqrt(rms/x.length)<.01)return 0;
+const max=Math.floor(sr/70),min=Math.floor(sr/1000),W=x.length-max,d=new Float32Array(max+1);let sum=0,c=new Float32Array(max+1);c[0]=1;
+for(let t=1;t<=max;t++){let s=0;for(let i=0;i<W;i++){const q=x[i]-x[i+t];s+=q*q}d[t]=s;sum+=s;c[t]=sum?s*t/sum:1}
+for(let t=min;t<max;t++)if(c[t]<.15){while(t+1<max&&c[t+1]<c[t])t++;const a=c[t-1],b=c[t],e=c[t+1],den=a-2*b+e;return sr/(t+(den?(a-e)/(2*den):0))}
+return 0}
+let frames=[],prev=null,nextEval=0,logged=null,pend=null,pendN=0,saCal=null;
+const midi=f=>69+12*Math.log2(f/440);
+function reset(){frames=[];prev=null;nextEval=0;logged=null;pend=null;pendN=0;$('log').innerHTML='';$('raga').textContent='સાંભળું છું...';$('alt').textContent='';$('note').textContent='સૂર: —';draw(new Array(12).fill(0),null)}
+function hist(){const h=new Array(12).fill(0);for(const f of frames){const p=((Math.round(f.m)%12)+12)%12;h[p]+=1}const t=frames.length||1;return h.map(v=>v/t)}
+function rank(h){const sel=$('sa').value,sas=sel==='auto'?[...Array(12).keys()]:[+sel],out=[];
+for(const sa of sas){const r=h.map((_,i)=>h[(i+sa)%12]);for(const g of R){const inside=g.s.reduce((a,i)=>a+r[i],0),cov=g.s.filter(i=>r[i]>.025).length/g.s.length;
+let sc=inside-(1-inside)*.8-(1-cov)*.45+(r[g.v]+r[g.w])*.2;if(sel==='auto')sc+=r[0]*.35+r[7]*.1;out.push({g,sa,sc,inside,cov})}}
+return out.sort((a,b)=>b.sc-a.sc)}
+function draw(h,best){const sa=best?best.sa:($('sa').value==='auto'?0:+$('sa').value),m=Math.max(.01,...h);
+$('bars').innerHTML=SW.map((s,i)=>{const v=h[(i+sa)%12];return `<div class="b${best&&!best.g.s.includes(i)&&v>.03?' out':''}"><i style="height:${v/m*70}px"></i><span>${s.split(' ')[0]}</span><span>${s.split(' ')[1]||'&nbsp;'}</span></div>`}).join('')}
+const clock=t=>gu(Math.floor(t/60))+':'+gu(String(Math.floor(t%60)).padStart(2,'0'));
+function evaluate(t){const h=hist();if(frames.length<40||h.filter(v=>v>.04).length<4){draw(h,null);$('raga').textContent='થોડું વધુ ગાઓ...';$('alt').textContent='';return}
+const L=rank(h),b=L[0],ok=b.inside>=.82&&b.cov>=.7;
+const same=L.filter(x=>x!==b&&x.sa===b.sa&&x.g.s.join()===b.g.s.join()).map(x=>x.g.n);
+const name=ok?b.g.n:'સ્પષ્ટ રાગ નથી';$('raga').textContent=name;
+const others=L.filter(x=>x!==b&&!same.includes(x.g.n)).slice(0,2).map(x=>x.g.n+($('sa').value==='auto'?` (સા ${KEYS[x.sa]})`:''));
+const outs=SW.filter((s,i)=>!b.g.s.includes(i)&&h[(i+b.sa)%12]>.04);
+$('alt').innerHTML=(ok?`સૂરનો મેળ: ${gu(Math.round(b.inside*100))}% · સા = ${KEYS[b.sa]}`:`સૌથી નજીક: ${b.g.n} · કદાચ રાગ મિશ્ર છે`)+(same.length?`<br>આ જ સૂરવાળા: ${same.join(', ')}`:'')+`<br>બીજી શક્યતા: ${others.join(', ')}`+(outs.length?`<br>બહારના સૂર: ${outs.join(', ')}`:'');
+draw(h,b);
+const key=name;if(key===pend)pendN++;else{pend=key;pendN=1}
+if(pendN>=6&&key!==logged){logged=key;const li=document.createElement('li');li.textContent=`${clock(t)} થી ${key}`;$('log').append(li)}}
+function feed(f,t){while(frames.length&&t-frames[0].t>15)frames.shift();
+if(f){const m=midi(f);
+if(saCal){saCal.push(m)}
+if(prev!==null&&Math.abs(m-prev)<.5){frames.push({m,t});const sa=$('sa').value;const p=((Math.round(m)%12)+12)%12;const c=Math.round((m-Math.round(m))*100);
+$('note').textContent='સૂર: '+(sa==='auto'?KEYS[p]:SW[(p-sa+12)%12])+(Math.abs(c)>25?(c>0?' (થોડો ઊંચો)':' (થોડો નીચો)'):'')}
+prev=m}else prev=null;
+if(t>=nextEval){nextEval=t+1;evaluate(t)}}
+let ac,stream,timer;
+function stop(){clearInterval(timer);timer=null;saCal=null;if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;if(ac)ac.close();ac=null;$('mic').textContent='🎤 ગાવાનું શરૂ કરો'}
+async function listen(){const A=window.AudioContext||window.webkitAudioContext;
+try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+catch(e){$('msg').textContent='અહીં માઇક્રોફોન ચાલુ ન થયો. ફોનના રેકોર્ડરમાં ગીત રેકોર્ડ કરીને નીચે ફાઇલ પસંદ કરો.';return false}
+ac=new A();await ac.resume();const an=ac.createAnalyser();an.fftSize=2048;ac.createMediaStreamSource(stream).connect(an);const x=new Float32Array(2048),t0=performance.now();
+timer=setInterval(()=>{an.getFloatTimeDomainData(x);const f=pitch(x,ac.sampleRate);if(saCal){if(f)saCal.push(midi(f))}else feed(f,(performance.now()-t0)/1000)},60);return true}
+let busy=0;
+$('mic').onclick=async()=>{busy++;$('msg').textContent='';if(timer){stop();return}reset();if(await listen())$('mic').textContent='■ બંધ કરો'};
+$('reset').onclick=()=>{busy++;stop();reset();$('msg').textContent='';$('raga').textContent='ગાવાનું શરૂ કરો'};
+$('setsa').onclick=async()=>{busy++;stop();$('msg').textContent='';if(!await listen())return;const got=saCal=[];$('msg').textContent='૪ સેકન્ડ સુધી તમારો "સા" સ્થિર ગાઓ...';
+setTimeout(()=>{if(saCal!==got)return;stop();if(got.length<15){$('msg').textContent='સા બરાબર સંભળાયો નહીં. ફરી પ્રયત્ન કરો.';return}got.sort((a,b)=>a-b);const p=((Math.round(got[got.length>>1])%12)+12)%12;$('sa').value=p;$('msg').textContent=`તમારો સા ${KEYS[p]} નક્કી થયો. હવે ગાવાનું શરૂ કરો.`},4000)};
+$('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;stop();reset();const job=++busy;$('msg').textContent='ફાઇલ તપાસાય છે...';
+try{const A=window.AudioContext||window.webkitAudioContext,c=new A(),buf=await c.decodeAudioData(await file.arrayBuffer());c.close();
+const data=buf.getChannelData(0),sr=buf.sampleRate,step=Math.round(sr*.06),k=Math.max(1,Math.round(sr/22050)),N=1024;
+const end=Math.min(data.length,sr*600);let n=0;
+for(let s=0;s+N*k<end;s+=step){const x=new Float32Array(N);for(let i=0;i<N;i++){let v=0;for(let j=0;j<k;j++)v+=data[s+i*k+j];x[i]=v/k}feed(pitch(x,sr/k),s/sr);
+if(++n%80==0){$('msg').textContent=`ફાઇલ તપાસાય છે... ${gu(Math.round(s/end*100))}%`;await new Promise(r=>setTimeout(r));if(job!==busy)return}}
+evaluate(end/sr);$('msg').textContent='તપાસ પૂરી. નીચે આખા ગીતમાં રાગ ક્યારે બદલાયો તે જુઓ; ઉપર છેલ્લા ભાગનું પરિણામ છે.'}
+catch(err){$('msg').textContent='આ ફાઇલ ખૂલી નહીં. MP3, M4A કે WAV ફાઇલ અજમાવો.'}e.target.value=''};
+reset();$('raga').textContent='ગાવાનું શરૂ કરો';
+</script>
+</body></html>
